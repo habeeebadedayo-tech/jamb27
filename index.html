@@ -1,0 +1,334 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>JAMB 2027 Study Dashboard</title>
+<meta name="claude:search" content="A study dashboard for students preparing for the 2027 JAMB UTME exam. Pick Science, Commercial or Arts, choose a subject, then add, edit and track topics with detailed notes and progress. Similar to a syllabus tracker or exam prep checklist.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;700&family=Figtree:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f3f6f2;--surface:#fff;--ink:#17211b;--mute:#586860;--line:#d5ddd6;--green:#0b6e4f;--soft:#dcefe6;--mark:#f2c230;--markink:#3d3000;--warn:#b3261e;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#101712;--surface:#18221b;--ink:#e9f0ea;--mute:#9db0a4;--line:#2c3a30;--green:#48c596;--soft:#1d3a2d;--warn:#ff8a80}}
+:root[data-theme="dark"]{--bg:#101712;--surface:#18221b;--ink:#e9f0ea;--mute:#9db0a4;--line:#2c3a30;--green:#48c596;--soft:#1d3a2d;--warn:#ff8a80}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*,*::before,*::after{box-sizing:inherit}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Figtree,system-ui,sans-serif}
+h1,h2,h3{font-family:'Bricolage Grotesque',Figtree,sans-serif;margin:0;line-height:1.15}
+button,input,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--mark);outline-offset:2px}
+.top{padding:20px 24px;border-bottom:1px solid var(--line);display:flex;gap:16px;align-items:flex-end;justify-content:space-between;flex-wrap:wrap}
+.top h1{font-size:clamp(1.5rem,4vw,2.2rem)}
+.top p{margin:4px 0 0;color:var(--mute)}
+.tabs{display:flex;gap:6px;flex-wrap:wrap}
+.tab{border:1.5px solid var(--line);background:var(--surface);padding:8px 16px;border-radius:8px;font-weight:600}
+.tab[aria-pressed=true]{background:var(--green);border-color:var(--green);color:#fff}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .tab[aria-pressed=true]{color:#0b1a12}}
+.app{display:grid;grid-template-columns:290px 1fr;gap:24px;padding:24px;max-width:1200px;margin:0 auto}
+.side{display:flex;flex-direction:column;gap:6px;align-self:start}
+.deptbar{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:14px;margin-bottom:8px}
+.deptbar b{font-size:1.6rem;font-family:'Bricolage Grotesque',sans-serif}
+.bar{height:8px;background:var(--soft);border-radius:99px;overflow:hidden;margin-top:6px}
+.bar i{display:block;height:100%;background:var(--green);width:0;transition:width .3s}
+.sub{display:flex;justify-content:space-between;gap:8px;align-items:center;text-align:left;background:transparent;border:1.5px solid transparent;border-radius:8px;padding:10px 12px}
+.sub:hover{background:var(--surface)}
+.sub[aria-current=true]{background:var(--surface);border-color:var(--green);font-weight:600}
+.sub small{color:var(--mute);white-space:nowrap}
+.addsub{display:flex;gap:6px;margin-top:10px}
+.addsub input{flex:1;min-width:0}
+input,textarea{background:var(--surface);border:1.5px solid var(--line);border-radius:8px;padding:9px 11px;width:100%}
+textarea{resize:vertical;min-height:84px}
+.btn{background:var(--green);color:#fff;border:0;border-radius:8px;padding:9px 16px;font-weight:600}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .btn{color:#0b1a12}}
+.btn.alt{background:var(--surface);color:var(--ink);border:1.5px solid var(--line)}
+.btn.mk{background:var(--mark);color:var(--markink)}
+.head{display:flex;justify-content:space-between;gap:12px;align-items:flex-end;flex-wrap:wrap;margin-bottom:14px}
+.head h2{font-size:1.8rem}
+.stats{color:var(--mute);font-size:.95rem}
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:16px;margin-bottom:16px}
+.panel h3{font-size:1.05rem;margin-bottom:10px}
+.panel .row{display:grid;gap:8px}
+.panel details{margin-top:12px}
+.panel summary{cursor:pointer;font-weight:600;color:var(--green)}
+.hint{color:var(--mute);font-size:.88rem;margin:6px 0}
+ul.list{list-style:none;padding:0;margin:0;display:grid;gap:8px}
+.t{display:grid;grid-template-columns:auto 1fr auto;gap:12px;align-items:start;background:var(--surface);border:1px solid var(--line);border-left:5px solid var(--line);border-radius:10px;padding:12px 14px}
+.t.s1{border-left-color:var(--mark)}.t.s2{border-left-color:var(--green)}
+.st{border:1.5px solid var(--line);background:var(--bg);border-radius:99px;padding:4px 10px;font-size:.8rem;font-weight:600;white-space:nowrap}
+.s1 .st{background:var(--mark);border-color:var(--mark);color:var(--markink)}
+.s2 .st{background:var(--green);border-color:var(--green);color:#fff}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .s2 .st{color:#0b1a12}}
+.t summary{cursor:pointer;font-weight:600;list-style-position:inside}
+.t .det{margin:8px 0 0 4px;white-space:pre-wrap;color:var(--mute)}
+.ta{display:flex;gap:4px}
+.ic{background:none;border:0;color:var(--mute);padding:4px 8px;border-radius:6px;font-size:.85rem}
+.ic:hover{background:var(--bg);color:var(--ink)}
+.ic.del{color:var(--warn)}
+.empty{border:2px dashed var(--line);border-radius:10px;padding:28px;text-align:center;color:var(--mute)}
+.editf{grid-column:1/-1;display:grid;gap:8px}
+.editf div{display:flex;gap:8px}
+@media (max-width:820px){.app{grid-template-columns:1fr;padding:16px}.side{flex-direction:row;flex-wrap:wrap}.deptbar{width:100%}.sub{border-color:var(--line)}.addsub{width:100%}.t{grid-template-columns:1fr auto}.t .st{grid-column:1;justify-self:start}}
+</style>
+</head>
+<body>
+<header class="top">
+  <div><h1>JAMB 2027 Study Dashboard</h1><p>Pick your department, open a subject, and keep every topic in one place.</p></div>
+  <div class="tabs" id="tabs" role="group" aria-label="Department"></div>
+</header>
+<div class="app">
+  <nav class="side" id="side" aria-label="Subjects"></nav>
+  <main id="main"></main>
+</div>
+<script>
+const DEPTS={science:'Science',commercial:'Commercial',art:'Arts'};
+const ALL=['science','commercial','art'];
+const BASE=[
+['eng','Use of English',ALL],
+['math','Mathematics',['science','commercial']],
+['phy','Physics',['science']],['chem','Chemistry',['science']],['bio','Biology',['science']],['agric','Agricultural Science',['science']],
+['geo','Geography',['science','art']],
+['econ','Economics',['commercial']],['comm','Commerce',['commercial']],['acc','Principles of Accounts',['commercial']],
+['gov','Government',['commercial','art']],
+['lit','Literature in English',['art']],['crs','Christian Religious Studies',['art']],['irs','Islamic Studies',['art']],['hist','History',['art']],
+['yor','Yoruba',['art']]
+];
+const STATUS=['Not started','Studying','Mastered'];
+let S={dept:'science',sub:'eng',topics:{},custom:[],editId:null,delId:null};
+try{const r=localStorage.getItem('jamb27');if(r){const o=JSON.parse(r);S=Object.assign(S,o,{editId:null,delId:null})}}catch(x){}
+function save(){try{localStorage.setItem('jamb27',JSON.stringify({dept:S.dept,sub:S.sub,topics:S.topics,custom:S.custom}))}catch(x){}}
+const e=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const subs=()=>BASE.concat(S.custom).filter(x=>x[2].includes(S.dept));
+const list=id=>S.topics[id]||(S.topics[id]=[]);
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+function cur(){const a=subs();return a.find(x=>x[0]===S.sub)||(S.sub=a[0][0],a[0])}
+function stat(id){const l=S.topics[id]||[];return{n:l.length,d:l.filter(t=>t.s===2).length}}
+
+const SEED={
+eng:`Comprehension|Reading passages, main ideas, inference, vocabulary in context
+Summary writing|Picking main points and rewriting them briefly in your own words
+Lexis and structure|Synonyms, antonyms, idioms, phrasal verbs, word choice
+Grammar|Tenses, concord, parts of speech, clauses, sentence types
+Sentence interpretation|Meaning, emphasis and implied meaning of sentences
+Oral English|Vowels, consonants, stress, rhyme, emphatic stress
+Punctuation and spelling|Punctuation marks, commonly misspelt words
+Figures of speech|Simile, metaphor, irony, hyperbole, personification
+Register and style|Formal and informal language, language in different settings
+Literature texts (Lekki Headmaster etc.)|Check the official JAMB list for the 2027 prescribed texts`,
+math:`Number bases|Conversion between bases, arithmetic in other bases
+Fractions, decimals, percentages|Approximation, ratio, rates, profit and loss, simple and compound interest
+Indices, logarithms, surds|Laws of indices, log rules, rationalising surds
+Sets|Venn diagrams, union, intersection, complement, word problems
+Sequences and series|Arithmetic and geometric progressions, nth term, sums
+Algebra and equations|Linear, simultaneous and quadratic equations, factorisation, changing the subject
+Variation|Direct, inverse, joint and partial variation
+Inequalities and polynomials|Solving inequalities, remainder and factor theorems
+Matrices and determinants|2x2 and 3x3 operations, inverse
+Coordinate geometry|Gradient, midpoint, distance, equation of a straight line and circle
+Trigonometry|Ratios, bearings, elevation and depression, sine and cosine rules
+Mensuration|Area, volume, arcs, sectors, surface area
+Circle geometry|Angle properties, tangents, chords, cyclic quadrilaterals
+Differentiation|Rules, tangents, maxima and minima, rates of change
+Integration|Basic rules, definite integrals, area under a curve
+Statistics|Mean, median, mode, histograms, ogive, standard deviation
+Probability|Permutation, combination, simple and compound events`,
+phy:`Measurements and units|SI units, dimensions, accuracy, significant figures
+Scalars and vectors|Resultants, resolution of vectors, equilibrium of forces
+Motion|Linear motion, equations of motion, graphs, projectile and circular motion
+Newton's laws and momentum|Laws of motion, impulse, conservation of momentum
+Work, energy and power|Forms of energy, conservation, efficiency
+Simple machines|Levers, pulleys, inclined plane, velocity ratio
+Gravitation and SHM|Kepler's laws, escape velocity, simple harmonic motion, pendulum
+Pressure and fluids|Pressure in liquids, Archimedes principle, floating, Bernoulli
+Temperature and heat|Thermometers, expansion, specific heat capacity, latent heat
+Gas laws|Boyle, Charles, pressure law, kinetic theory
+Heat transfer|Conduction, convection, radiation
+Waves and sound|Wave properties, resonance, echoes, musical notes
+Light|Reflection, refraction, lenses, mirrors, optical instruments, dispersion
+Electrostatics|Charges, fields, potential, capacitors
+Current electricity|Ohm's law, resistors, cells, electrical energy and power
+Magnetism and electromagnetism|Magnetic fields, induction, motors, generators, transformers
+Atomic and nuclear physics|Radioactivity, half-life, fission, fusion, photoelectric effect
+Electronics|Conductors, semiconductors, diodes, transistors`,
+chem:`Separation of mixtures|Filtration, distillation, chromatography, crystallisation
+Atomic structure|Atoms, isotopes, electron configuration
+Periodic table|Periodic trends, groups, periods
+Chemical bonding|Ionic, covalent, metallic, hydrogen bonds
+Stoichiometry|Mole concept, formulae, equations, calculations
+Gas laws|Boyle, Charles, general gas equation, Graham's law
+Acids, bases and salts|pH, indicators, titration, salt preparation
+Energy changes|Exothermic and endothermic reactions, enthalpy
+Rates and equilibrium|Factors affecting rate, Le Chatelier's principle
+Electrochemistry|Electrolysis, Faraday's laws, electrochemical cells
+Oxidation and reduction|Oxidation numbers, oxidising and reducing agents
+Non-metals|Hydrogen, oxygen, nitrogen, sulphur, chlorine and their compounds
+Metals|Sodium, calcium, aluminium, iron, extraction and uses
+Water and solubility|Hardness, solubility curves, colloids
+Organic: hydrocarbons|Alkanes, alkenes, alkynes, benzene
+Organic: functional groups|Alkanols, alkanals, alkanoic acids, esters, fats, soaps
+Polymers and biochemistry|Polymerisation, carbohydrates, proteins
+Environmental chemistry|Pollution, air and water treatment, fuels`,
+bio:`Living organisms|Characteristics of life, classification, kingdoms
+Cell biology|Cell structure, organelles, diffusion, osmosis, cell division
+Tissues, organs, systems|Plant and animal organisation
+Nutrition|Feeding in plants and animals, balanced diet, digestion
+Photosynthesis|Process, factors, mineral nutrition in plants
+Respiration and gas exchange|Aerobic and anaerobic, breathing organs
+Transport|Circulatory system, blood, plant transport
+Excretion and homeostasis|Kidney, skin, osmoregulation
+Coordination|Nervous system, sense organs, hormones
+Support and movement|Skeleton, muscles, joints
+Reproduction|Sexual and asexual, human reproduction, plant reproduction
+Genetics|Mendel's laws, DNA, variation, mutation, sex determination
+Evolution|Natural selection, adaptation, evidence
+Ecology|Ecosystems, food chains, nutrient cycles, populations
+Micro-organisms and disease|Bacteria, viruses, fungi, parasites, immunity
+Conservation and pollution|Natural resources, pollution, conservation`,
+acc:`Introduction to accounting|Meaning, users, accounting concepts, equation
+Source documents|Invoices, receipts, vouchers, credit and debit notes
+Double entry and ledgers|Debit and credit rules, journals, ledger accounts
+Cash book and petty cash|Three-column cash book, imprest system
+Bank reconciliation|Bank statements, reconciliation statement
+Trial balance|Preparation, limitations, correcting errors
+Errors and suspense account|Types of errors, journal corrections
+Adjustments|Depreciation, bad debts, accruals, prepayments
+Final accounts of sole traders|Trading, profit and loss account, balance sheet
+Control accounts|Sales and purchases ledger control accounts
+Partnership accounts|Appropriation, capital and current accounts, admission, retirement
+Company accounts|Shares, debentures, final accounts
+Manufacturing accounts|Prime cost, factory overhead, cost of production
+Not-for-profit accounts|Receipts and payments, income and expenditure
+Incomplete records|Statement of affairs, single entry
+Ratio analysis|Profitability, liquidity, efficiency ratios`,
+comm:`Introduction to commerce|Meaning, scope, aids to trade
+Occupation|Types of occupation, production and trade
+Business units|Sole proprietorship, partnership, limited companies, cooperatives
+Public enterprises|Corporations, privatisation, commercialisation
+Home trade|Retail and wholesale, channels of distribution
+Foreign trade|Import, export, entrepot trade, balance of trade
+Trade documents|Invoice, bill of lading, letter of credit, customs
+Banking|Types of banks, services, central bank, cheques
+Other financial institutions|Microfinance, mortgage banks, development banks
+Insurance|Principles, types of insurance, policy documents
+Stock exchange|Shares, bonds, capital market
+Advertising and sales promotion|Types, media, functions
+Transport and communication|Modes of transport, postal and telecom services
+Warehousing|Functions, types of warehouses
+Consumer protection|Consumerism, regulatory agencies (NAFDAC, SON)
+Trade associations and international bodies|Chambers of commerce, ECOWAS, WTO, AU`,
+gov:`Basic concepts|Power, authority, legitimacy, sovereignty, society
+Forms of government|Monarchy, republic, democracy, unitary, federal
+The constitution|Types, sources, rule of law, separation of powers
+Arms of government|Legislature, executive, judiciary and their functions
+Political parties and elections|Party systems, electoral systems, pressure groups
+Citizenship|Rights, duties, civil society
+Pre-colonial administration|Hausa-Fulani, Yoruba, Igbo systems
+Colonial administration|Indirect rule, French assimilation, impact on Nigeria
+Nationalism|Rise of nationalists, independence movements
+Nigerian constitutional developments|Clifford 1922 to 1999 constitution
+Federalism in Nigeria|Principles, revenue allocation, federal character
+Military rule|Causes, effects, transition to civil rule
+Public administration|Civil service, parastatals, public corporations
+Foreign policy|Nigeria's foreign policy since independence
+International organisations|UN, AU, ECOWAS, Commonwealth, OPEC`,
+lit:`Literary terms and genres|Prose, drama, poetry and their sub-forms
+Figures of speech|Simile, metaphor, irony, personification, hyperbole, oxymoron
+Elements of prose|Plot, setting, characterisation, theme, point of view
+Elements of drama|Acts and scenes, dialogue, soliloquy, aside, tragedy, comedy
+Elements of poetry|Rhythm, rhyme, imagery, tone, stanza forms
+African prose texts|Prescribed texts: check the official 2027 JAMB list
+African drama texts|Prescribed texts: check the official 2027 JAMB list
+African poetry|Prescribed poems: check the official 2027 JAMB list
+Non-African texts|Prescribed texts: check the official 2027 JAMB list
+Literary appreciation|Reading an unseen passage or poem, style and effect`,
+yor:`Ohun ati silebu|Sounds, syllables, tonal marks (Ede)
+Oro|Word classes: oro-oruko, oro-aropo, oro-ise, oro-apejuwe
+Gbolohun|Types and structure of Yoruba sentences
+Aroko|Letter writing and essay writing in Yoruba
+Oro aseyori|Idioms, proverbs and meaning
+Litireso alohun|Oral literature: Ewi, Oriki, Owe, Ijala, Rara
+Litireso apileko|Written literature: prescribed texts (check the official 2027 JAMB list)
+Asa isomoloruko|Naming ceremony
+Asa igbeyawo|Marriage customs
+Asa isinku|Burial customs
+Asa oye jije|Chieftaincy titles
+Isesi ati esin|Traditional beliefs and festivals`,
+econ:`Basic concepts|Scarcity, choice, scale of preference, opportunity cost
+Economic systems|Capitalism, socialism, mixed economy
+Demand and supply|Laws, schedules, elasticity, equilibrium price
+Theory of production|Factors of production, division of labour, scale
+Costs and revenue|Fixed and variable costs, average and marginal, breakeven
+Market structures|Perfect competition, monopoly, oligopoly
+National income|Measurement, GDP, GNP, circular flow
+Money and banking|Functions of money, central bank, inflation, monetary policy
+Public finance|Taxation, public expenditure, budget
+Distribution|Rent, wages, interest, profit
+Population and labour|Population trends, unemployment, labour market
+Agriculture in Nigeria|Problems, solutions, importance
+Industry and oil|Industrialisation, petroleum sector
+International trade|Comparative advantage, balance of payments, exchange rates
+Economic development|Planning, problems of development
+International organisations|ECOWAS, OPEC, IMF, World Bank`,
+irs:`The Qur'an|Revelation, compilation, major themes, selected suras
+Hadith|Meaning, types, collection, selected hadiths
+Tawhid|Belief in Allah, angels, books, prophets, last day, destiny
+Pillars of Islam|Shahada, Salat, Zakat, Sawm, Hajj
+Purification and prayer|Wudu, ghusl, tayammum, types of Salat
+Prophets in Islam|Lives of Adam, Nuh, Ibrahim, Musa, Isa and others
+Seerah of Prophet Muhammad|Birth, Makkah period, Hijrah, Madinah period
+The Rightly Guided Caliphs|Abu Bakr, Umar, Uthman, Ali
+Islamic family law|Marriage, divorce, inheritance, children's rights
+Islamic economics|Riba, trade, sadaqah, waqf
+Islamic morals and ethics|Honesty, justice, respect, good character
+Islam in Nigeria|Spread, Usman dan Fodio and the Sokoto Caliphate, scholars`
+};
+for(const k in SEED){if(!S.topics[k]||!S.topics[k].length){S.topics[k]=SEED[k].trim().split('\n').map(r=>{const p=r.split('|');return{id:uid(),t:p[0].trim(),d:p.slice(1).join('|').trim(),s:0}})}}
+function render(){
+  document.getElementById('tabs').innerHTML=ALL.map(d=>`<button class="tab" data-dept="${d}" aria-pressed="${d===S.dept}">${DEPTS[d]}</button>`).join('');
+  const a=subs(),c=cur();
+  let n=0,d=0;a.forEach(x=>{const s=stat(x[0]);n+=s.n;d+=s.d});
+  const pct=n?Math.round(d/n*100):0;
+  document.getElementById('side').innerHTML=
+   `<div class="deptbar"><div><b>${pct}%</b> of ${DEPTS[S.dept]} mastered</div><div class="bar"><i style="width:${pct}%"></i></div></div>`+
+   a.map(x=>{const s=stat(x[0]);return `<button class="sub" data-sub="${x[0]}" ${x[0]===c[0]?'aria-current="true"':''}><span>${e(x[1])}</span><small>${s.d}/${s.n}</small></button>`}).join('')+
+   `<div class="addsub"><input id="newsub" placeholder="Add a subject" aria-label="New subject name"><button class="btn alt" data-act="addsub">Add</button></div>`;
+  const l=list(c[0]),s=stat(c[0]),st1=l.filter(t=>t.s===1).length,p=s.n?Math.round(s.d/s.n*100):0;
+  document.getElementById('main').innerHTML=
+  `<div class="head"><div><h2>${e(c[1])}</h2><div class="stats">${s.n} topics · ${s.d} mastered · ${st1} in progress</div></div><div style="min-width:180px;flex:1;max-width:260px"><div class="stats">${p}% complete</div><div class="bar"><i style="width:${p}%"></i></div></div></div>
+  <section class="panel"><h3>Add a topic to ${e(c[1])}</h3>
+   <div class="row"><input id="tt" placeholder="Topic title, e.g. Quadratic equations" aria-label="Topic title"><textarea id="td" placeholder="Full details: subtopics, key formulas, notes, past-question tips…" aria-label="Topic details"></textarea><div><button class="btn" data-act="add">Add topic</button></div></div>
+   <details><summary>Paste many topics at once</summary><p class="hint">One topic per line. To add details, write the title, then | then the details.</p><textarea id="bulk" placeholder="Algebra | Indices, logarithms, surds&#10;Trigonometry | Sine, cosine, tangent, bearings&#10;Statistics" aria-label="Bulk topics"></textarea><div style="margin-top:8px"><button class="btn mk" data-act="bulk">Add all</button></div></details>
+  </section>
+  ${l.length?`<ul class="list">${l.map(row).join('')}</ul>`:`<div class="empty">No topics for ${e(c[1])} yet. Add your first topic above.</div>`}
+  <section class="panel" style="margin-top:20px"><details><summary>Back up or move your data</summary><p class="hint">Copy this text to save everything, or paste saved text here and load it on another device.</p><textarea id="bk" aria-label="Backup data"></textarea><div style="margin-top:8px;display:flex;gap:8px;flex-wrap:wrap"><button class="btn alt" data-act="show">Show my data</button><button class="btn" data-act="load">Load pasted data</button></div></details></section>`;
+}
+function row(t){
+  if(S.editId===t.id)return `<li class="t s${t.s}"><div class="editf"><input id="et" value="${e(t.t)}" aria-label="Edit title"><textarea id="ed" aria-label="Edit details">${e(t.d)}</textarea><div><button class="btn" data-act="saveedit" data-id="${t.id}">Save changes</button><button class="btn alt" data-act="canceledit">Cancel</button></div></div></li>`;
+  return `<li class="t s${t.s}"><button class="st" data-act="cycle" data-id="${t.id}" aria-label="Status: ${STATUS[t.s]}. Tap to change">${STATUS[t.s]}</button><details><summary>${e(t.t)}</summary><div class="det">${t.d?e(t.d):'No details yet. Use Edit to add some.'}</div></details><div class="ta"><button class="ic" data-act="edit" data-id="${t.id}">Edit</button><button class="ic del" data-act="del" data-id="${t.id}">${S.delId===t.id?'Sure?':'Delete'}</button></div></li>`;
+}
+document.addEventListener('click',ev=>{
+  const b=ev.target.closest('button');if(!b)return;
+  const c=cur()[0],l=list(c),id=b.dataset.id,t=l.find(x=>x.id===id);
+  if(b.dataset.dept){S.dept=b.dataset.dept;S.sub=subs()[0][0]}
+  else if(b.dataset.sub){S.sub=b.dataset.sub}
+  else{
+    const act=b.dataset.act;if(!act)return;
+    if(act==='add'){const v=document.getElementById('tt').value.trim();if(!v)return document.getElementById('tt').focus();l.push({id:uid(),t:v,d:document.getElementById('td').value.trim(),s:0})}
+    else if(act==='bulk'){document.getElementById('bulk').value.split('\n').forEach(r=>{const p=r.split('|');const v=p[0].trim();if(v)l.push({id:uid(),t:v,d:p.slice(1).join('|').trim(),s:0})})}
+    else if(act==='cycle'&&t){t.s=(t.s+1)%3}
+    else if(act==='edit'){S.editId=id}
+    else if(act==='canceledit'){S.editId=null}
+    else if(act==='saveedit'&&t){const v=document.getElementById('et').value.trim();if(v){t.t=v;t.d=document.getElementById('ed').value.trim()}S.editId=null}
+    else if(act==='del'){if(S.delId===id){S.topics[c]=l.filter(x=>x.id!==id);S.delId=null}else{S.delId=id;render();return}}
+    else if(act==='addsub'){const v=document.getElementById('newsub').value.trim();if(!v)return;const k='c'+uid();S.custom.push([k,v,[S.dept]]);S.sub=k}
+    else if(act==='show'){document.getElementById('bk').value=JSON.stringify({topics:S.topics,custom:S.custom});return}
+    else if(act==='load'){try{const o=JSON.parse(document.getElementById('bk').value);if(o.topics){S.topics=o.topics;S.custom=o.custom||[]}}catch(x){document.getElementById('bk').value='That text could not be read. Paste the full backup and try again.';return}}
+    else return;
+  }
+  S.delId=null;save();render();
+});
+render();
+</script>
+</body>
+</html>
